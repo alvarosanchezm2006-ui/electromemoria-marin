@@ -12,33 +12,46 @@ import io
 import datetime
 from modulos import pdf_presupuesto
 from modulos import tarifas_obra
+def _ruta_excel_oficial() -> str:
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base_dir, "base_datos_precio_oficial.xlsx")
+
 @st.cache_data(show_spinner="Cargando base de datos de precios...")
 def cargar_precios_excel():
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     nombres_posibles = [
         "base_datos_precio_oficial.xlsx",
         "Base_Datos_Precios_Master_Exhaustiva_Obramat_Leroy_v2.xlsx",
         "Base_Datos_Precios_Master_Exhaustiva_Obramat_Leroy.xlsx"
     ]
-    try:
-        for f in os.listdir('.'):
-            if f.endswith('.xlsx') and ('precio' in f.lower() or 'master' in f.lower() or 'oficial' in f.lower()):
-                if f not in nombres_posibles:
-                    nombres_posibles.insert(0, f)
-    except Exception:
-        pass
-
+    rutas_candidatas = []
+    for d in (base_dir, os.getcwd()):
+        try:
+            for f in os.listdir(d):
+                if f.endswith('.xlsx') and ('precio' in f.lower() or 'master' in f.lower() or 'oficial' in f.lower()):
+                    p_cand = os.path.join(d, f)
+                    if p_cand not in rutas_candidatas:
+                        rutas_candidatas.append(p_cand)
+        except Exception:
+            pass
     for nombre in nombres_posibles:
-        if os.path.exists(nombre):
+        for d in (base_dir, os.getcwd()):
+            p_cand = os.path.join(d, nombre)
+            if p_cand not in rutas_candidatas:
+                rutas_candidatas.append(p_cand)
+
+    for ruta in rutas_candidatas:
+        if os.path.exists(ruta):
             try:
-                wb = openpyxl.load_workbook(nombre, read_only=True)
+                wb = openpyxl.load_workbook(ruta, read_only=True)
                 hoja_activa = wb.sheetnames[0]
                 for h in wb.sheetnames:
                     if "maestra" in h.lower() or "completa" in h.lower() or "tarifa" in h.lower():
                         hoja_activa = h
                         break
                 wb.close()
-                df = pd.read_excel(nombre, sheet_name=hoja_activa, engine='openpyxl')
-                return df, nombre
+                df = pd.read_excel(ruta, sheet_name=hoja_activa, engine='openpyxl')
+                return df, os.path.basename(ruta)
             except Exception:
                 continue
     return None, None
@@ -746,7 +759,7 @@ def app():
             if btn_guardar_sb:
                 if nom_art_sb:
                     try:
-                        df_act = pd.read_excel('base_datos_precio_oficial.xlsx')
+                        df_act = pd.read_excel(_ruta_excel_oficial())
                         nuevo_registro = {
                             'ID': f"ART-{len(df_act)+1:04d}",
                             'Nivel de Gama / Aplicación': 'Estándar',
@@ -763,7 +776,7 @@ def app():
                             'Observaciones / Aplicación Técnica': f"Añadido desde gestor de proveedores ({tienda_sb})"
                         }
                         df_act = pd.concat([df_act, pd.DataFrame([nuevo_registro])], ignore_index=True)
-                        df_act.to_excel('base_datos_precio_oficial.xlsx', index=False)
+                        df_act.to_excel(_ruta_excel_oficial(), index=False)
                         cargar_precios_excel.clear()
                         st.success(f"✅ ¡Artículo '{nom_art_sb}' ({precio_sb:.2f} €) guardado en Excel correctamente!")
                         st.rerun()
@@ -5693,7 +5706,7 @@ def app():
 
                         if st.button("🌐 Auto-Completar y Actualizar Precios desde la Web Oficial (1 Clic)", type="primary", key="btn_auto_update_all_web"):
                             try:
-                                df_act = pd.read_excel('base_datos_precio_oficial.xlsx')
+                                df_act = pd.read_excel(_ruta_excel_oficial())
                                 for art_no in items_no_catalogados:
                                     info_web = resolver_articulo_web_oficial(art_no['articulo'], art_no.get('categoria_bd', ''), art_no.get('marca_bd', ''))
                                     nuevo_reg = {
@@ -5712,7 +5725,7 @@ def app():
                                         'Observaciones / Aplicación Técnica': 'Actualizado automáticamente con referencia web oficial'
                                     }
                                     df_act = pd.concat([df_act, pd.DataFrame([nuevo_reg])], ignore_index=True)
-                                df_act.to_excel('base_datos_precio_oficial.xlsx', index=False)
+                                df_act.to_excel(_ruta_excel_oficial(), index=False)
                                 cargar_precios_excel.clear()
                                 st.session_state['msg_exito_actualizacion'] = "✅ ¡Artículos actualizados automáticamente con referencias y precios oficiales de la web! Recalculado con éxito."
                                 st.session_state.presupuesto_calculado = True
@@ -5756,11 +5769,11 @@ def app():
                             btn_guardar_bd = st.form_submit_button("💾 Guardar Selección en Excel y Recalcular Presupuesto", type="primary")
                             if btn_guardar_bd:
                                 try:
-                                    df_act = pd.read_excel('base_datos_precio_oficial.xlsx')
+                                    df_act = pd.read_excel(_ruta_excel_oficial())
                                     for nuevo_art in articulos_a_guardar:
                                         nuevo_art["ID"] = f"ART-{len(df_act)+1:04d}"
                                         df_act = pd.concat([df_act, pd.DataFrame([nuevo_art])], ignore_index=True)
-                                    df_act.to_excel('base_datos_precio_oficial.xlsx', index=False)
+                                    df_act.to_excel(_ruta_excel_oficial(), index=False)
                                     cargar_precios_excel.clear()
                                     st.session_state['msg_exito_actualizacion'] = "✅ ¡Artículos guardados en Excel correctamente! Recalculado con éxito."
                                     st.session_state.presupuesto_calculado = True
@@ -5853,7 +5866,7 @@ def app():
                         if st.form_submit_button("💾 Guardar Artículo en Excel"):
                             if m_desc:
                                 try:
-                                    df_act = pd.read_excel('base_datos_precio_oficial.xlsx')
+                                    df_act = pd.read_excel(_ruta_excel_oficial())
                                     n_id = f"ART-{len(df_act)+1:04d}"
                                     nuevo_reg = {
                                         "ID": n_id,
@@ -5871,7 +5884,7 @@ def app():
                                         "Observaciones / Aplicación Técnica": "Registrado manualmente"
                                     }
                                     df_act = pd.concat([df_act, pd.DataFrame([nuevo_reg])], ignore_index=True)
-                                    df_act.to_excel('base_datos_precio_oficial.xlsx', index=False)
+                                    df_act.to_excel(_ruta_excel_oficial(), index=False)
                                     cargar_precios_excel.clear()
                                     st.session_state['msg_exito_actualizacion'] = f"✅ ¡Artículo '{m_desc}' añadido con ID `{n_id}` y guardado en Excel!"
                                     st.session_state.presupuesto_calculado = True
