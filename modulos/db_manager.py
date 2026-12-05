@@ -12,11 +12,25 @@ import getpass
 import base64
 from typing import Optional, Dict, Any, List
 
-DB_PATH = "electromemoria_marin.db"
+DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "electromemoria_marin.db")
+_BD_INICIALIZADA = False
 
 def obtener_conexion() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH)
+    global _BD_INICIALIZADA
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
     conn.row_factory = sqlite3.Row
+    if not _BD_INICIALIZADA:
+        _BD_INICIALIZADA = True
+        try:
+            cur = conn.cursor()
+            cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='proyectos'")
+            if cur.fetchone() is None:
+                conn.close()
+                inicializar_bd()
+                conn = sqlite3.connect(DB_PATH, timeout=30.0)
+                conn.row_factory = sqlite3.Row
+        except Exception:
+            pass
     return conn
 
 def inicializar_bd():
