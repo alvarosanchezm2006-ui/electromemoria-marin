@@ -369,7 +369,7 @@ def renderizar():
         pass
 
     # =========================================================================
-        tab_irve1, tab_irve2, tab_irve3, tab_irve4, tab_irve5, tab_irve6 = st.tabs([
+    tab_irve1, tab_irve2, tab_irve3, tab_irve4, tab_irve5, tab_irve6 = st.tabs([
             "🚗 1. Origen & Cargador",
             "⚡ 2. Memoria & Sección",
             "📐 3. Esquema Unifilar",
