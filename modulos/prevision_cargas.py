@@ -103,7 +103,7 @@ def renderizar():
         pass
 
     # --- 1. VIVIENDAS ---
-        tab_pc1, tab_pc2, tab_pc3, tab_pc4, tab_pc5, tab_pc6 = st.tabs([
+    tab_pc1, tab_pc2, tab_pc3, tab_pc4, tab_pc5, tab_pc6 = st.tabs([
             "🏠 1. Viviendas (P₁)",
             "🏪 2. Locales (P₂)",
             "💡 3. Servicios Grales (P₃)",
