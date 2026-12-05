@@ -2465,7 +2465,8 @@ def renderizar():
                 t_letra = tramos_tags[idx_c] if idx_c < len(tramos_tags) else f"T{idx_c+1}"
                 p_cw = float(c_it.get("potencia", 2300))
                 l_cm = float(c_it.get("longitud", 15))
-                m_sec_c = re.search(r'(\d+(?:\.\d+)?)', str(c_it.get("seccion", "2.5")))
+                _sec_raw_c = str(c_it.get("seccion", "2.5"))
+                m_sec_c = re.search(r'(?:x|\*)\s*(\d+(?:\.\d+)?)', _sec_raw_c, re.IGNORECASE) or re.search(r'(\d+(?:\.\d+)?)', _sec_raw_c)
                 sec_c_str = m_sec_c.group(1) if m_sec_c else "2.5"
                 sec_c_val = float(sec_c_str)
                 tubo_c = str(c_it.get("tubo", "M20"))
