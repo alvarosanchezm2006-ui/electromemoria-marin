@@ -151,7 +151,12 @@ def crear_drawing_esquema_unifilar(datos_mtd: dict) -> Drawing:
     # =============================================================
     # 2. IGA (Interruptor General Automático)
     # =============================================================
-    iga_cal_val = protecciones.get('iga_amperaje', 40)
+    _raw_iga = protecciones.get('iga_amperaje', 40)
+    try:
+        _m_iga = re.search(r'\d+', str(_raw_iga)) if _raw_iga is not None else None
+        iga_cal_val = int(_m_iga.group()) if _m_iga else 40
+    except Exception:
+        iga_cal_val = 40
     iga_polos_txt = "4x" if es_trif else "2x"
     dwg.add(Line(xc, 226, xc - 7, 214, strokeColor=c_primary, strokeWidth=1.4))
     dwg.add(Circle(xc, 226, 1.2, fillColor=c_primary, strokeColor=c_primary))
@@ -264,7 +269,7 @@ def crear_drawing_esquema_unifilar(datos_mtd: dict) -> Drawing:
 
             c_sec = str(c.get("seccion", "2x2.5+TT2.5")).strip()
             es_c_trif = ("4x" in c_sec or "3P" in c_nom or "trifásic" in c_nom.lower())
-            pia_val = c.get("pia", 16)
+            pia_val = c.get("pia") or 16
             pia_txt = f"{'4x' if es_c_trif else '2x'}{pia_val} A"
 
             sec_fase = _extraer_seccion_fase(c_sec, default="2.5")
