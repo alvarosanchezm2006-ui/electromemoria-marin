@@ -113,7 +113,8 @@ def renderizar():
         selector_cliente_proyecto.renderizar_barra_cliente_proyecto("LGA", datos_lga, "Cálculo de Línea General de Alimentación (LGA)")
     except Exception:
         pass
-        tab_lga1, tab_lga2, tab_lga3, tab_lga4 = st.tabs([
+
+    tab_lga1, tab_lga2, tab_lga3, tab_lga4 = st.tabs([
             "⚡ 1. Parámetros & Potencia",
             "📋 2. Memoria & Sección Óptima",
             "💰 3. Presupuesto & Auditor Comercial",
