@@ -160,7 +160,8 @@ def renderizar():
         selector_cliente_proyecto.renderizar_barra_cliente_proyecto("Cálculo Rápido", datos_cr, "Cálculo Rápido de Sección y Protecciones")
     except Exception:
         pass
-        tab_cr1, tab_cr2, tab_cr3 = st.tabs([
+
+    tab_cr1, tab_cr2, tab_cr3 = st.tabs([
             "⚡ 1. Parámetros del Circuito",
             "📋 2. Memoria & Resultados REBT",
             "🖨️ 3. Reporte PDF Oficial"
