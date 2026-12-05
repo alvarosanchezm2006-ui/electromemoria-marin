@@ -1925,8 +1925,9 @@ with st.sidebar:
             logo_mostrado = True
         except Exception:
             pass
-    if not logo_mostrado and os.path.exists("logo_electromemoria.PNG"):
-        st.image("logo_electromemoria.PNG", use_container_width=True)
+    _logo_abs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_electromemoria.PNG")
+    if not logo_mostrado and os.path.exists(_logo_abs):
+        st.image(_logo_abs, use_container_width=True)
 
     st.markdown("""
         <div style="background: linear-gradient(135deg, #090d16 0%, #111d33 100%); 
@@ -2166,7 +2167,7 @@ if es_panel_control:
 
     # 4 MÉTRICAS EJECUTIVAS RESPONSIVAS (NUNCA SE CORTAN NI SE APLASTAN)
     st.markdown("""
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; margin-bottom: 22px;">
         <div style="background: #090e17; border: 1.5px solid #1e293b; border-radius: 12px; padding: 18px 14px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.3);">
             <div style="font-size: 26px; margin-bottom: 4px;">🏛️</div>
             <div style="font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">MEMORIA OFICIAL</div>
@@ -2352,7 +2353,7 @@ elif "Memoria" in seleccion_modulo or "MTD" in seleccion_modulo or "🏛️" in 
         if "memoria_tecnica_industria" in errores_import:
             st.code(errores_import["memoria_tecnica_industria"])
 
-elif "Unifilar" in seleccion_modulo or "📸" in seleccion_modulo or "Foto" in seleccion_modulo:
+elif "Unifilar" in seleccion_modulo or "📸" in seleccion_modulo or "por Foto" in seleccion_modulo:
     if unifilar_foto:
         unifilar_foto.render_modulo_unifilar_foto()
     else:
