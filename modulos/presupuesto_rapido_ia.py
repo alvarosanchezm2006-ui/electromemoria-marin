@@ -309,17 +309,20 @@ def generar_pdf_presupuesto_rapido(res: dict, filas_compra: list, nom_cliente: s
 @st.cache_data
 def cargar_df_bd_oficial():
     """Carga la base de datos oficial maestra de precios y proveedores de ElectroMemoria MARÍN."""
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     posibles = [
         "base_datos_precio_oficial.xlsx",
         "Base_Datos_Precios_Master_Exhaustiva_Obramat_Leroy_v2.xlsx",
         "Base_Datos_Precios_Master_Exhaustiva_Obramat_Leroy.xlsx"
     ]
-    for f in posibles:
-        if os.path.exists(f):
-            try:
-                return pd.read_excel(f)
-            except Exception:
-                pass
+    for nombre in posibles:
+        for d in (base_dir, os.getcwd()):
+            ruta = os.path.join(d, nombre)
+            if os.path.exists(ruta):
+                try:
+                    return pd.read_excel(ruta)
+                except Exception:
+                    pass
     return None
 
 
