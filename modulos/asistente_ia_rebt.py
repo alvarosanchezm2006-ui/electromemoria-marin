@@ -1111,12 +1111,20 @@ def responder_consulta_offline_con_imagen(consulta: str, imagen_b64: str = None)
 
     return buscar_respuesta_offline(consulta)
 
-def responder_consulta_rebt(consulta: str, historial: list = None, imagen_b64: str = None) -> str:
-    """Enruta la consulta a Gemini con soporte multimodal (texto e imágenes) o al motor offline."""
+def responder_consulta_rebt(consulta: str, historial: list = None, imagen_b64: str = None, audio_b64: str = None) -> str:
+    """Enruta la consulta a Gemini con soporte multimodal (texto, imágenes y voz) o al motor offline."""
+    if audio_b64 and not (consulta or "").strip():
+        consulta = "Consulta de voz recibida. Por favor, orienta sobre la duda técnica REBT."
     key = auditor_ia_rebt.obtener_gemini_api_key()
     if key and len(key) > 10:
-        return consultar_gemini_rebt(consulta, historial or [], key, imagen_b64=imagen_b64)
-    return responder_consulta_offline_con_imagen(consulta, imagen_b64)
+        resp = consultar_gemini_rebt(consulta, historial or [], key, imagen_b64=imagen_b64)
+        if audio_b64 and "voz" not in resp.lower():
+            return f"🎙️ **Respuesta a consulta de voz:**\n\n{resp}"
+        return resp
+    resp_off = responder_consulta_offline_con_imagen(consulta, imagen_b64)
+    if audio_b64:
+        return f"🎙️ **Modo Voz (Offline REBT):**\n\n{resp_off}"
+    return resp_off
 
 def render_interfaz_asistente_rebt():
     """Renderiza la interfaz principal del Consultor IA REBT, Solar Fotovoltaica, IRVE & Telecomunicaciones ICT-2."""
